@@ -12,6 +12,7 @@
   <a href="#why-lapis">Why LAPIS</a> &bull;
   <a href="#at-a-glance">At a Glance</a> &bull;
   <a href="#quick-example">Quick Example</a> &bull;
+  <a href="#try-it-online">Try it Online</a> &bull;
   <a href="#specification">Specification</a> &bull;
   <a href="#getting-started">Getting Started</a> &bull;
   <a href="#editor-support">Editor Support</a> &bull;
@@ -23,6 +24,7 @@
   <img src="https://img.shields.io/badge/version-0.1.0-blue.svg" alt="Version 0.1.0">
   <img src="https://img.shields.io/badge/status-draft-orange.svg" alt="Status: Draft">
   <a href="https://pypi.org/project/lapis-spec/"><img src="https://img.shields.io/pypi/v/lapis-spec.svg" alt="PyPI"></a>
+  <a href="https://cr0hn.github.io/LAPIS/"><img src="https://img.shields.io/badge/Try%20it-Online%20Converter-4f46e5.svg" alt="Online Converter"></a>
 </p>
 
 
@@ -248,6 +250,20 @@ invoice_lifecycle "Invoice lifecycle"
 
 **Same API. 79% fewer tokens. More information.**
 
+-----
+
+## Try it Online
+
+Don't want to install anything? Use the **[online converter](https://cr0hn.github.io/LAPIS/)** to convert any OpenAPI 3.x spec to LAPIS directly in your browser:
+
+> **[cr0hn.github.io/LAPIS](https://cr0hn.github.io/LAPIS/)**
+
+- Drag and drop your OpenAPI file (JSON or YAML) or paste the spec text directly.
+- The LAPIS output appears instantly with full syntax highlighting.
+- Copy to clipboard or download as a `.lapis` file.
+- Everything runs client-side. Your spec never leaves your browser.
+
+-----
 
 ## Specification
 
@@ -279,7 +295,11 @@ The specification covers:
 
 ## Getting Started
 
-### Convert your OpenAPI spec
+### Option 1: Online converter (no install)
+
+Open **[cr0hn.github.io/LAPIS](https://cr0hn.github.io/LAPIS/)**, drop your OpenAPI file, and get LAPIS output instantly. Nothing to install, runs entirely in your browser.
+
+### Option 2: CLI converter
 
 Install the CLI converter from PyPI:
 
@@ -376,6 +396,7 @@ LAPIS is at **v0.1.0** (draft). The specification is stable enough for experimen
 Planned work:
 
 - [x] Reference converter: OpenAPI 3.x to LAPIS (CLI tool) — [`lapis-spec` on PyPI](https://pypi.org/project/lapis-spec/)
+- [x] Online web converter — [cr0hn.github.io/LAPIS](https://cr0hn.github.io/LAPIS/)
 - [x] Syntax highlighting for VS Code / Cursor
 - [ ] Validation tooling
 - [ ] Benchmarks across real-world API specs
@@ -389,10 +410,12 @@ Please read [CONTRIBUTING.md](CONTRIBUTING.md) before submitting a pull request.
 
 ## License
 
+Copyright (c) 2025-2026 **Daniel Garcia (cr0hn)**.
+
 The LAPIS specification is released under [Creative Commons Attribution 4.0 International (CC BY 4.0)](LICENSE).
 
-You are free to share, adapt, and build upon the specification for any purpose, including commercial use, as long as you provide appropriate attribution.
+You are free to share, adapt, and build upon the specification for any purpose, including commercial use, as long as you provide appropriate attribution to the original author.
 
 <p align="center">
-  <sub>LAPIS v0.1.0 &mdash; Because your LLM deserves a spec that respects its context window.</sub>
+  <sub>LAPIS v0.1.0 &mdash; Created by <a href="https://github.com/cr0hn">Daniel Garcia (cr0hn)</a>. Because your LLM deserves a spec that respects its context window.</sub>
 </p>
