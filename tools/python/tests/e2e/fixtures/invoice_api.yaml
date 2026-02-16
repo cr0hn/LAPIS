@@ -1,0 +1,383 @@
+openapi: "3.1.0"
+info:
+  title: Invoice Service
+  version: "2.2.0"
+  description: >
+    API para gestion de facturas, clientes y pagos.
+    Permite crear, consultar y gestionar facturas.
+  contact:
+    name: API Support
+    email: support@example.com
+  license:
+    name: MIT
+servers:
+  - url: https://api.example.com/v2
+    description: Production
+  - url: https://staging-api.example.com/v2
+    description: Staging
+security:
+  - bearerAuth: []
+tags:
+  - name: invoices
+    description: Invoice operations
+  - name: customers
+    description: Customer management
+paths:
+  /invoices:
+    post:
+      operationId: create_invoice
+      summary: Crea factura para un cliente.
+      tags:
+        - invoices
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - customer_id
+                - lines
+              properties:
+                customer_id:
+                  type: string
+                lines:
+                  type: array
+                  items:
+                    $ref: "#/components/schemas/InvoiceLine"
+                billing_address:
+                  $ref: "#/components/schemas/Address"
+                due_date:
+                  type: string
+                  format: date
+                notes:
+                  type: string
+      responses:
+        "201":
+          description: Factura creada
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Invoice"
+        "400":
+          description: Datos invalidos
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+        "401":
+          description: No autorizado
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+    get:
+      operationId: list_invoices
+      summary: Lista facturas con filtros.
+      tags:
+        - invoices
+      x-paginated: true
+      parameters:
+        - name: customer_id
+          in: query
+          schema:
+            type: string
+        - name: status
+          in: query
+          schema:
+            type: string
+            enum:
+              - draft
+              - sent
+              - paid
+              - overdue
+              - cancelled
+        - name: from_date
+          in: query
+          schema:
+            type: string
+            format: date
+        - name: to_date
+          in: query
+          schema:
+            type: string
+            format: date
+      responses:
+        "200":
+          description: Lista de facturas
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  items:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/Invoice"
+                  total_count:
+                    type: integer
+                  page:
+                    type: integer
+                  has_more:
+                    type: boolean
+        "401":
+          description: No autorizado
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+  /invoices/{invoice_id}:
+    get:
+      operationId: get_invoice
+      summary: Detalle completo de factura.
+      tags:
+        - invoices
+      parameters:
+        - name: invoice_id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Detalle de factura
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Invoice"
+        "401":
+          description: No autorizado
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+        "404":
+          description: Factura no encontrada
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+    delete:
+      operationId: delete_invoice
+      summary: Elimina factura. Solo en estado draft.
+      parameters:
+        - name: invoice_id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "204":
+          description: Eliminada
+        "404":
+          description: No encontrada
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+  /customers:
+    post:
+      operationId: create_customer
+      summary: Crea nuevo cliente.
+      tags:
+        - customers
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - name
+                - email
+              properties:
+                name:
+                  type: string
+                email:
+                  type: string
+                company:
+                  type: string
+                address:
+                  $ref: "#/components/schemas/Address"
+      responses:
+        "201":
+          description: Cliente creado
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Customer"
+        "400":
+          description: Datos invalidos
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+  /customers/{customer_id}:
+    get:
+      operationId: get_customer
+      summary: Detalle de cliente.
+      tags:
+        - customers
+      parameters:
+        - name: customer_id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Detalle de cliente
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Customer"
+        "404":
+          description: No encontrado
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+webhooks:
+  invoicePaid:
+    post:
+      operationId: invoice_paid
+      summary: Notifica cuando una factura se paga.
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                event_id:
+                  type: string
+                invoice_id:
+                  type: string
+                customer_id:
+                  type: string
+                amount:
+                  type: number
+                  format: float
+                currency:
+                  type: string
+                  enum:
+                    - EUR
+                    - USD
+                    - GBP
+                paid_at:
+                  type: string
+                  format: date-time
+                payment_method:
+                  type: string
+                  enum:
+                    - card
+                    - transfer
+                    - direct_debit
+      responses:
+        "200":
+          description: Webhook recibido
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  schemas:
+    ApiError:
+      type: object
+      properties:
+        code:
+          type: string
+        message:
+          type: string
+        request_id:
+          type: string
+        details:
+          nullable: true
+    Address:
+      type: object
+      required:
+        - street
+        - city
+        - zip
+      properties:
+        street:
+          type: string
+        city:
+          type: string
+        zip:
+          type: string
+        country:
+          type: string
+          default: "US"
+    InvoiceLine:
+      type: object
+      required:
+        - product_id
+        - quantity
+        - unit_price
+      properties:
+        product_id:
+          type: string
+        description:
+          type: string
+        quantity:
+          type: integer
+        unit_price:
+          type: number
+          format: float
+    Invoice:
+      type: object
+      properties:
+        id:
+          type: string
+        customer_id:
+          type: string
+        status:
+          type: string
+          enum:
+            - draft
+            - sent
+            - paid
+            - overdue
+            - cancelled
+        lines:
+          type: array
+          items:
+            $ref: "#/components/schemas/InvoiceLine"
+        billing_address:
+          $ref: "#/components/schemas/Address"
+        subtotal:
+          type: number
+          format: float
+        tax:
+          type: number
+          format: float
+        total:
+          type: number
+          format: float
+        created_at:
+          type: string
+          format: date-time
+        due_date:
+          type: string
+          format: date
+        paid_at:
+          type: string
+          format: date-time
+        metadata:
+          type: object
+          additionalProperties: true
+          x-since: "2.1"
+    Customer:
+      type: object
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        email:
+          type: string
+        company:
+          type: string
+        address:
+          $ref: "#/components/schemas/Address"

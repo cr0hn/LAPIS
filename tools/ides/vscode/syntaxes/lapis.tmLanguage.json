@@ -1,0 +1,528 @@
+{
+  "$schema": "https://raw.githubusercontent.com/martinring/tmlanguage/master/tmlanguage.json",
+  "name": "LAPIS",
+  "scopeName": "source.lapis",
+  "patterns": [
+    { "include": "#comment" },
+    { "include": "#section-header" },
+    { "include": "#meta-section" },
+    { "include": "#operation-header" },
+    { "include": "#webhook-header" },
+    { "include": "#error-header" },
+    { "include": "#flow-header" },
+    { "include": "#limit-directives" },
+    { "include": "#plan-block" },
+    { "include": "#param-line" },
+    { "include": "#output-line" },
+    { "include": "#trigger-line" },
+    { "include": "#error-field-line" },
+    { "include": "#condition-line" },
+    { "include": "#enum-def" },
+    { "include": "#object-field" },
+    { "include": "#type-name-def" },
+    { "include": "#flow-chain" },
+    { "include": "#annotations" },
+    { "include": "#strings" },
+    { "include": "#scalar-types" },
+    { "include": "#numbers" }
+  ],
+  "repository": {
+    "comment": {
+      "match": "#.*$",
+      "name": "comment.line.number-sign.lapis"
+    },
+
+    "section-header": {
+      "match": "^\\[(meta|types|ops|webhooks|errors|limits|flows)\\]",
+      "name": "entity.name.section.lapis",
+      "captures": {
+        "0": { "name": "entity.name.section.lapis" }
+      }
+    },
+
+    "strings": {
+      "match": "\"[^\"]*\"",
+      "name": "string.quoted.double.lapis"
+    },
+
+    "numbers": {
+      "match": "\\b\\d+\\b",
+      "name": "constant.numeric.lapis"
+    },
+
+    "scalar-types": {
+      "match": "\\b(str|int|float|bool|date|datetime|file|any)\\b",
+      "name": "support.type.primitive.lapis"
+    },
+
+    "annotations": {
+      "patterns": [
+        {
+          "match": "@since:\\d+\\.\\d+",
+          "name": "storage.modifier.since.lapis"
+        },
+        {
+          "match": "@deprecated",
+          "name": "storage.modifier.deprecated.lapis"
+        },
+        {
+          "match": "@ops:[a-zA-Z_][a-zA-Z0-9_,]*",
+          "name": "storage.modifier.ops.lapis"
+        },
+        {
+          "match": "@header:[a-zA-Z_][a-zA-Z0-9_-]*",
+          "name": "storage.modifier.location.lapis"
+        },
+        {
+          "match": "@(query|header|path|body)\\b",
+          "name": "storage.modifier.location.lapis"
+        },
+        {
+          "match": "@(global|key|ip|user)\\b",
+          "name": "storage.modifier.scope.lapis"
+        },
+        {
+          "match": "@op:[a-zA-Z_][a-zA-Z0-9_]*",
+          "name": "storage.modifier.scope.lapis"
+        }
+      ]
+    },
+
+    "meta-section": {
+      "match": "^(api|base|version|desc|auth|format)(:)\\s*(.*)",
+      "captures": {
+        "1": { "name": "keyword.other.meta-key.lapis" },
+        "2": { "name": "punctuation.separator.key-value.lapis" },
+        "3": {
+          "patterns": [
+            {
+              "match": "\\b(bearer|apikey|basic|oauth2|none)\\b",
+              "name": "constant.language.auth.lapis"
+            },
+            {
+              "match": "(header|query):[a-zA-Z_][a-zA-Z0-9_-]*",
+              "name": "variable.parameter.auth-location.lapis"
+            },
+            {
+              "match": "https?://[^\\s]+",
+              "name": "string.other.url.lapis"
+            },
+            {
+              "match": ".+",
+              "name": "string.unquoted.value.lapis"
+            }
+          ]
+        }
+      }
+    },
+
+    "operation-header": {
+      "match": "^([a-zA-Z_][a-zA-Z0-9_]*)\\s+(GET|POST|PUT|PATCH|DELETE)\\s+(/[^\\s]*)(.*)",
+      "captures": {
+        "1": { "name": "entity.name.function.operation.lapis" },
+        "2": { "name": "keyword.other.http-method.lapis" },
+        "3": {
+          "patterns": [
+            {
+              "match": "\\{[a-zA-Z_][a-zA-Z0-9_]*\\}",
+              "name": "variable.parameter.path.lapis"
+            },
+            {
+              "match": "[^{]+",
+              "name": "string.other.path.lapis"
+            }
+          ]
+        },
+        "4": {
+          "patterns": [
+            { "include": "#modifiers" },
+            { "include": "#annotations" },
+            { "include": "#strings" }
+          ]
+        }
+      }
+    },
+
+    "modifiers": {
+      "match": "\\+(paginated|deprecated|idempotent|stream)\\b",
+      "name": "storage.modifier.lapis"
+    },
+
+    "webhook-header": {
+      "match": "^([a-zA-Z_][a-zA-Z0-9_]*)\\s+(->)\\s+(GET|POST|PUT|PATCH|DELETE)\\s+(/[^\\s]*)",
+      "captures": {
+        "1": { "name": "entity.name.function.webhook.lapis" },
+        "2": { "name": "keyword.operator.arrow.lapis" },
+        "3": { "name": "keyword.other.http-method.lapis" },
+        "4": {
+          "patterns": [
+            {
+              "match": "\\{[a-zA-Z_][a-zA-Z0-9_]*\\}",
+              "name": "variable.parameter.path.lapis"
+            },
+            {
+              "match": "[^{]+",
+              "name": "string.other.path.lapis"
+            }
+          ]
+        }
+      }
+    },
+
+    "error-header": {
+      "match": "^(\\d{3})\\s+([a-zA-Z_][a-zA-Z0-9_]*)(.*)",
+      "captures": {
+        "1": { "name": "constant.numeric.http-code.lapis" },
+        "2": { "name": "entity.name.type.error.lapis" },
+        "3": {
+          "patterns": [
+            { "include": "#annotations" }
+          ]
+        }
+      }
+    },
+
+    "flow-header": {
+      "match": "^([a-zA-Z_][a-zA-Z0-9_]*)\\s+(\"[^\"]*\")",
+      "captures": {
+        "1": { "name": "entity.name.function.flow.lapis" },
+        "2": { "name": "string.quoted.double.lapis" }
+      }
+    },
+
+    "param-line": {
+      "match": "^\\s+(>)\\s+([a-zA-Z_][a-zA-Z0-9_]*)(\\?)?(:)\\s*(.*)",
+      "captures": {
+        "1": { "name": "keyword.operator.input.lapis" },
+        "2": { "name": "variable.parameter.input.lapis" },
+        "3": { "name": "keyword.operator.optional.lapis" },
+        "4": { "name": "punctuation.separator.key-value.lapis" },
+        "5": {
+          "patterns": [
+            { "include": "#inline-object" },
+            { "include": "#type-expression" },
+            { "include": "#annotations" },
+            { "include": "#default-value" }
+          ]
+        }
+      }
+    },
+
+    "output-line": {
+      "match": "^\\s+(<)\\s+(.*)",
+      "captures": {
+        "1": { "name": "keyword.operator.output.lapis" },
+        "2": {
+          "patterns": [
+            {
+              "match": "\\[([A-Z][a-zA-Z0-9_]*)\\]",
+              "captures": {
+                "0": { "name": "entity.name.type.reference.lapis" },
+                "1": { "name": "entity.name.type.reference.lapis" }
+              }
+            },
+            {
+              "match": "^([A-Z][a-zA-Z0-9_]*)$",
+              "name": "entity.name.type.reference.lapis"
+            },
+            {
+              "match": "([a-zA-Z_][a-zA-Z0-9_]*)(\\?)?(:)\\s*(.*)",
+              "captures": {
+                "1": { "name": "variable.other.field.output.lapis" },
+                "2": { "name": "keyword.operator.optional.lapis" },
+                "3": { "name": "punctuation.separator.key-value.lapis" },
+                "4": {
+                  "patterns": [
+                    { "include": "#type-expression" },
+                    { "include": "#annotations" }
+                  ]
+                }
+              }
+            },
+            { "include": "#annotations" },
+            { "include": "#scalar-types" }
+          ]
+        }
+      }
+    },
+
+    "trigger-line": {
+      "match": "^\\s+(!)\\s+(.*)",
+      "captures": {
+        "1": { "name": "keyword.operator.trigger.lapis" },
+        "2": { "name": "string.unquoted.trigger-description.lapis" }
+      }
+    },
+
+    "error-field-line": {
+      "match": "^\\s+(~)\\s+([a-zA-Z_][a-zA-Z0-9_]*)(\\?)?(:)\\s*(.*)",
+      "captures": {
+        "1": { "name": "keyword.operator.error-field.lapis" },
+        "2": { "name": "variable.other.field.error.lapis" },
+        "3": { "name": "keyword.operator.optional.lapis" },
+        "4": { "name": "punctuation.separator.key-value.lapis" },
+        "5": {
+          "patterns": [
+            { "include": "#type-expression" }
+          ]
+        }
+      }
+    },
+
+    "condition-line": {
+      "match": "^\\s+(\\?)\\s+([a-zA-Z_][a-zA-Z0-9_]*)(:)\\s*(.*)",
+      "captures": {
+        "1": { "name": "keyword.operator.condition.lapis" },
+        "2": { "name": "entity.name.function.condition-target.lapis" },
+        "3": { "name": "punctuation.separator.key-value.lapis" },
+        "4": { "name": "string.unquoted.condition-description.lapis" }
+      }
+    },
+
+    "enum-def": {
+      "match": "^([A-Z][a-zA-Z0-9_]*)(:)\\s+([a-zA-Z_][a-zA-Z0-9_]*(?:\\s*\\|\\s*[a-zA-Z_][a-zA-Z0-9_]*)+)\\s*$",
+      "captures": {
+        "1": { "name": "entity.name.type.enum.lapis" },
+        "2": { "name": "punctuation.separator.key-value.lapis" },
+        "3": {
+          "patterns": [
+            {
+              "match": "\\|",
+              "name": "keyword.operator.enum-separator.lapis"
+            },
+            {
+              "match": "[a-zA-Z_][a-zA-Z0-9_]*",
+              "name": "constant.other.enum-value.lapis"
+            }
+          ]
+        }
+      }
+    },
+
+    "type-name-def": {
+      "match": "^([A-Z][a-zA-Z0-9_]*)(:)\\s*$",
+      "captures": {
+        "1": { "name": "entity.name.type.lapis" },
+        "2": { "name": "punctuation.separator.key-value.lapis" }
+      }
+    },
+
+    "object-field": {
+      "match": "^\\s{2}([a-zA-Z_][a-zA-Z0-9_]*)(\\?)?(:)\\s+(.*)",
+      "captures": {
+        "1": { "name": "variable.other.field.lapis" },
+        "2": { "name": "keyword.operator.optional.lapis" },
+        "3": { "name": "punctuation.separator.key-value.lapis" },
+        "4": {
+          "patterns": [
+            { "include": "#type-expression" },
+            { "include": "#default-value" },
+            { "include": "#annotations" },
+            { "include": "#strings" }
+          ]
+        }
+      }
+    },
+
+    "type-expression": {
+      "patterns": [
+        {
+          "match": "\\b(str|int|float|bool|date|datetime|file|any)\\b",
+          "name": "support.type.primitive.lapis"
+        },
+        {
+          "match": "\\b([A-Z][a-zA-Z0-9_]*)\\b",
+          "name": "entity.name.type.reference.lapis"
+        },
+        {
+          "match": "\\?",
+          "name": "keyword.operator.optional.lapis"
+        },
+        {
+          "match": "[\\[\\]]",
+          "name": "punctuation.bracket.square.lapis"
+        },
+        {
+          "match": "[{}]",
+          "name": "punctuation.bracket.curly.lapis"
+        }
+      ]
+    },
+
+    "inline-object": {
+      "begin": "\\[\\{",
+      "end": "\\}\\]",
+      "beginCaptures": {
+        "0": { "name": "punctuation.bracket.lapis" }
+      },
+      "endCaptures": {
+        "0": { "name": "punctuation.bracket.lapis" }
+      },
+      "patterns": [
+        {
+          "match": "([a-zA-Z_][a-zA-Z0-9_]*)(\\?)?(:)",
+          "captures": {
+            "1": { "name": "variable.other.field.inline.lapis" },
+            "2": { "name": "keyword.operator.optional.lapis" },
+            "3": { "name": "punctuation.separator.key-value.lapis" }
+          }
+        },
+        { "include": "#scalar-types" },
+        {
+          "match": "\\b([A-Z][a-zA-Z0-9_]*)\\b",
+          "name": "entity.name.type.reference.lapis"
+        },
+        {
+          "match": "[\\[\\]]",
+          "name": "punctuation.bracket.square.lapis"
+        },
+        {
+          "match": ",",
+          "name": "punctuation.separator.comma.lapis"
+        }
+      ]
+    },
+
+    "default-value": {
+      "match": "(=)\\s*(\"[^\"]*\"|[^\\s@#]+)",
+      "captures": {
+        "1": { "name": "keyword.operator.assignment.lapis" },
+        "2": {
+          "patterns": [
+            { "include": "#strings" },
+            {
+              "match": ".+",
+              "name": "constant.other.default-value.lapis"
+            }
+          ]
+        }
+      }
+    },
+
+    "limit-directives": {
+      "patterns": [
+        {
+          "match": "^\\s*(rate)(:)\\s*(\\d+)(/)(s|m|h|d)\\b(.*)",
+          "captures": {
+            "1": { "name": "keyword.other.limit-directive.lapis" },
+            "2": { "name": "punctuation.separator.key-value.lapis" },
+            "3": { "name": "constant.numeric.lapis" },
+            "4": { "name": "punctuation.separator.rate.lapis" },
+            "5": { "name": "constant.numeric.unit.lapis" },
+            "6": {
+              "patterns": [
+                { "include": "#annotations" },
+                { "include": "#strings" }
+              ]
+            }
+          }
+        },
+        {
+          "match": "^\\s*(quota)(:)\\s*(unlimited|\\d+/(d|w|mo|y))\\b(.*)",
+          "captures": {
+            "1": { "name": "keyword.other.limit-directive.lapis" },
+            "2": { "name": "punctuation.separator.key-value.lapis" },
+            "3": {
+              "patterns": [
+                {
+                  "match": "unlimited",
+                  "name": "constant.language.unlimited.lapis"
+                },
+                {
+                  "match": "\\d+",
+                  "name": "constant.numeric.lapis"
+                },
+                {
+                  "match": "(d|w|mo|y)",
+                  "name": "constant.numeric.unit.lapis"
+                }
+              ]
+            },
+            "5": {
+              "patterns": [
+                { "include": "#annotations" },
+                { "include": "#strings" }
+              ]
+            }
+          }
+        },
+        {
+          "match": "^\\s*(max_body|max_upload|max_response|max_batch)(:)\\s*(\\d+)(KB|MB|GB)?\\b",
+          "captures": {
+            "1": { "name": "keyword.other.limit-directive.lapis" },
+            "2": { "name": "punctuation.separator.key-value.lapis" },
+            "3": { "name": "constant.numeric.lapis" },
+            "4": { "name": "constant.numeric.unit.lapis" }
+          }
+        },
+        {
+          "match": "^\\s*(headers|on_exceed)(:)\\s*(.*)",
+          "captures": {
+            "1": { "name": "keyword.other.limit-directive.lapis" },
+            "2": { "name": "punctuation.separator.key-value.lapis" },
+            "3": { "name": "string.unquoted.value.lapis" }
+          }
+        },
+        {
+          "match": "^(plan)(:)\\s+([a-zA-Z_][a-zA-Z0-9_]*)",
+          "captures": {
+            "1": { "name": "keyword.other.limit-directive.lapis" },
+            "2": { "name": "punctuation.separator.key-value.lapis" },
+            "3": { "name": "entity.name.type.plan.lapis" }
+          }
+        }
+      ]
+    },
+
+    "plan-block": {
+      "match": "^(plan)(:)\\s+([a-zA-Z_][a-zA-Z0-9_]*)\\s*$",
+      "captures": {
+        "1": { "name": "keyword.other.limit-directive.lapis" },
+        "2": { "name": "punctuation.separator.key-value.lapis" },
+        "3": { "name": "entity.name.type.plan.lapis" }
+      }
+    },
+
+    "flow-chain": {
+      "match": "^\\s{2}([a-zA-Z_].*->.*)",
+      "captures": {
+        "1": {
+          "patterns": [
+            {
+              "match": "->",
+              "name": "keyword.operator.arrow.lapis"
+            },
+            {
+              "match": "\\|",
+              "name": "keyword.operator.branch.lapis"
+            },
+            {
+              "match": "\\*",
+              "name": "keyword.operator.loop.lapis"
+            },
+            {
+              "match": "\\.\\.\\.\\([^)]*\\)",
+              "name": "keyword.operator.wait.lapis"
+            },
+            {
+              "match": "\\.([a-zA-Z_][a-zA-Z0-9_]*)",
+              "captures": {
+                "1": { "name": "variable.other.field.flow.lapis" }
+              }
+            },
+            {
+              "match": "\\(([a-zA-Z_][a-zA-Z0-9_]*)\\)",
+              "captures": {
+                "1": { "name": "variable.parameter.flow.lapis" }
+              }
+            },
+            {
+              "match": "\\b([a-zA-Z_][a-zA-Z0-9_]*)\\b",
+              "name": "entity.name.function.flow-step.lapis"
+            }
+          ]
+        }
+      }
+    }
+  }
+}

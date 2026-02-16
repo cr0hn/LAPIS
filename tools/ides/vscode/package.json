@@ -1,0 +1,53 @@
+{
+  "name": "lapis-lang",
+  "displayName": "LAPIS - Lightweight API Specification",
+  "description": "Syntax highlighting for the LAPIS API description language — a token-minimal, LLM-native API specification format.",
+  "version": "0.1.0",
+  "publisher": "lapis-spec",
+  "license": "CC-BY-4.0",
+  "icon": "images/icon.png",
+  "engines": {
+    "vscode": "^1.75.0"
+  },
+  "categories": [
+    "Programming Languages"
+  ],
+  "keywords": [
+    "lapis",
+    "api",
+    "specification",
+    "llm",
+    "openapi",
+    "rest",
+    "syntax highlighting"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/cr0hn/lapis"
+  },
+  "contributes": {
+    "languages": [
+      {
+        "id": "lapis",
+        "aliases": [
+          "LAPIS",
+          "lapis"
+        ],
+        "extensions": [
+          ".lapis"
+        ],
+        "mimetypes": [
+          "text/lapis"
+        ],
+        "configuration": "./language-configuration.json"
+      }
+    ],
+    "grammars": [
+      {
+        "language": "lapis",
+        "scopeName": "source.lapis",
+        "path": "./syntaxes/lapis.tmLanguage.json"
+      }
+    ]
+  }
+}

@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>LAPIS — OpenAPI to LAPIS Converter</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="https://cdn.jsdelivr.net/npm/js-yaml@4.1.0/dist/js-yaml.min.js"></script>
+</head>
+<body>
+  <header class="header">
+    <div class="header-content">
+      <h1 class="logo">LAPIS</h1>
+      <p class="tagline">Lightweight API Specification for Intelligent Systems</p>
+      <p class="subtitle">Drop an OpenAPI 3.x spec and get a compact LAPIS document ready for LLM consumption.</p>
+    </div>
+  </header>
+
+  <main class="main">
+    <!-- Input Section -->
+    <section class="input-section">
+      <div id="dropZone" class="drop-zone">
+        <div class="drop-zone-content">
+          <svg class="drop-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+            <polyline points="17 8 12 3 7 8"/>
+            <line x1="12" y1="3" x2="12" y2="15"/>
+          </svg>
+          <p class="drop-text">Drag &amp; drop your OpenAPI file here</p>
+          <p class="drop-hint">Supports .json, .yaml, .yml</p>
+          <div class="drop-actions">
+            <button id="btnBrowse" class="btn btn-secondary" type="button">Browse file</button>
+            <button id="btnPaste" class="btn btn-secondary" type="button">Paste text</button>
+          </div>
+        </div>
+        <input type="file" id="fileInput" accept=".json,.yaml,.yml" hidden>
+      </div>
+
+      <!-- Paste area (hidden by default) -->
+      <div id="pasteArea" class="paste-area hidden">
+        <textarea id="pasteInput" placeholder="Paste your OpenAPI spec here (JSON or YAML)..." rows="12"></textarea>
+        <div class="paste-actions">
+          <button id="btnConvertPaste" class="btn btn-primary" type="button">Convert</button>
+          <button id="btnCancelPaste" class="btn btn-secondary" type="button">Cancel</button>
+        </div>
+      </div>
+
+      <!-- Error display -->
+      <div id="errorDisplay" class="error-display hidden">
+        <div class="error-icon">!</div>
+        <p id="errorMessage"></p>
+        <button id="btnDismissError" class="btn btn-small" type="button">Dismiss</button>
+      </div>
+
+      <!-- Input info bar -->
+      <div id="inputInfo" class="input-info hidden">
+        <span id="inputFileName" class="input-filename"></span>
+        <button id="btnClear" class="btn btn-small" type="button">Clear</button>
+      </div>
+    </section>
+
+    <!-- Output Section -->
+    <section id="outputSection" class="output-section hidden">
+      <div class="output-toolbar">
+        <h2 class="output-title">LAPIS Output</h2>
+        <div class="output-stats">
+          <span id="tokenEstimate" class="stat" title="Estimated token count"></span>
+          <span id="reductionStat" class="stat" title="Token reduction vs OpenAPI"></span>
+        </div>
+        <div class="output-actions">
+          <button id="btnCopy" class="btn btn-small" type="button" title="Copy to clipboard">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14">
+              <rect x="9" y="9" width="13" height="13" rx="2" ry="2"/>
+              <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+            </svg>
+            Copy
+          </button>
+          <button id="btnDownload" class="btn btn-small" type="button" title="Download as .lapis file">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+              <polyline points="7 10 12 15 17 10"/>
+              <line x1="12" y1="15" x2="12" y2="3"/>
+            </svg>
+            Download .lapis
+          </button>
+        </div>
+      </div>
+      <div class="code-container">
+        <div id="lineNumbers" class="line-numbers"></div>
+        <pre id="codeOutput" class="code-output"></pre>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <p>LAPIS v0.1.0 — <a href="https://github.com/cr0hn/lapis" target="_blank" rel="noopener">GitHub</a></p>
+  </footer>
+
+  <script src="converter.js"></script>
+  <script src="highlighter.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

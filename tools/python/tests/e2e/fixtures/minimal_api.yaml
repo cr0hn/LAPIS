@@ -1,0 +1,23 @@
+openapi: "3.0.3"
+info:
+  title: Minimal API
+  version: "1.0.0"
+servers:
+  - url: https://api.minimal.com
+paths:
+  /health:
+    get:
+      operationId: health_check
+      summary: Health check endpoint.
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                  uptime:
+                    type: integer
