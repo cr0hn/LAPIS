@@ -90,6 +90,41 @@ body {
   margin: 0 auto;
 }
 
+.logo-link {
+  color: inherit;
+  text-decoration: none;
+}
+
+.logo-link:hover {
+  opacity: 0.8;
+}
+
+.header-links {
+  margin-top: 0.75rem;
+  font-size: 0.85rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+}
+
+.gh-link {
+  color: var(--text-secondary);
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  transition: color 0.15s;
+}
+
+.gh-link:hover {
+  color: var(--accent);
+}
+
+.header-sep {
+  color: var(--border);
+}
+
 /* ===== Main ===== */
 .main {
   flex: 1;
