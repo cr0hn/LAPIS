@@ -1,6 +1,6 @@
 # lapis-spec
 
-Convert OpenAPI 3.0/3.1 specifications to [LAPIS](../../spec.en.md) format.
+Convert OpenAPI 3.0/3.1 specifications to [LAPIS](https://github.com/cr0hn/LAPIS) format.
 
 LAPIS (Lightweight API Specification for Intelligent Systems) is a compact API description format designed for LLM consumption, achieving 70-80% token reduction compared to OpenAPI YAML.
 
@@ -43,7 +43,7 @@ lapis -i openapi.yaml -o api.lapis --no-validate
 
 - OpenAPI 3.0.x and 3.1.x
 - JSON and YAML input formats
-- Full `$ref` resolution
+- Full `$ref` resolution (including circular references)
 - `allOf`/`oneOf`/`anyOf` flattening
 - All LAPIS sections: `[meta]`, `[types]`, `[ops]`, `[webhooks]`, `[errors]`, `[limits]`, `[flows]`
 - Automatic schema deduplication (inline vs named types)
@@ -55,19 +55,19 @@ lapis -i openapi.yaml -o api.lapis --no-validate
 
 ```bash
 # Install dependencies
-poetry install
+uv sync
 
 # Run tests
-poetry run pytest
+uv run pytest
 
 # Run tests with coverage report
-poetry run pytest --cov-report=html
+uv run pytest --cov-report=html
 
 # Lint
-poetry run ruff check src/ tests/
+uv run ruff check src/ tests/
 
 # Type check
-poetry run mypy
+uv run mypy
 ```
 
 ## License
