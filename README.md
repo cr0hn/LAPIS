@@ -410,12 +410,12 @@ Please read [CONTRIBUTING.md](CONTRIBUTING.md) before submitting a pull request.
 
 ## License
 
-Copyright (c) 2025-2026 **Daniel Garcia (cr0hn)**.
+Copyright (c) 2025-2026 **Daniel Alfocea (cr0hn)**.
 
 The LAPIS specification is released under [Creative Commons Attribution 4.0 International (CC BY 4.0)](LICENSE).
 
 You are free to share, adapt, and build upon the specification for any purpose, including commercial use, as long as you provide appropriate attribution to the original author.
 
 <p align="center">
-  <sub>LAPIS v0.1.0 &mdash; Created by <a href="https://github.com/cr0hn">Daniel Garcia (cr0hn)</a>. Because your LLM deserves a spec that respects its context window.</sub>
+  <sub>LAPIS v0.1.0 &mdash; Created by <a href="https://github.com/cr0hn">Daniel Alfocea (cr0hn)</a>. Because your LLM deserves a spec that respects its context window.</sub>
 </p>
